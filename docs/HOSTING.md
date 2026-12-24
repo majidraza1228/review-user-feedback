@@ -1,88 +1,183 @@
-# Put FeedbackLoop Online
+# Put FeedbackLoop Online for Free
 
-This guide uses **PythonAnywhere's free plan**. It suits a first test with 5 to 10 people because it runs Flask directly and keeps files on disk, which SQLite needs.
+Neither option below costs anything or asks for a card. Prices and limits were checked on 24 December 2026, so look at the linked pages before you start.
 
-**Know the limits** ([plan details](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/), checked December 2026): one web app, one worker, 512 MB of storage, and the app expires after a month, so check the Web tab for its expiry date and how to extend it. If you outgrow it, see [other options](#other-options).
+| | A. Railway | B. Your own computer |
+|---|---|---|
+| **Good for** | A test over days or weeks | Showing someone today |
+| **Account** | Railway, using GitHub | None |
+| **Card** | No | No |
+| **Goes offline** | Sleeps when nobody is using it, and wakes on the next visit | When you stop it or your computer sleeps |
+| **Expires** | The 30-day trial does. You then switch to the free plan (see [below](#when-the-30-day-trial-ends)) | The link changes every time you start it |
+| **Reviews are kept** | Yes, on a volume. The app won't start without one | Yes, in a file on your computer |
+
+**Start with Railway** if you want 5 to 10 people to use it in their own time.
 
 ---
 
-## 1. Get the code and add your products
+## A. Railway
 
-Create an account at [pythonanywhere.com](https://www.pythonanywhere.com/), open a **Bash** console and run:
+### 1. Create the project
+
+1. Sign up at [railway.com](https://railway.com) with GitHub. Don't add a card.
+2. Create a new project, choose **Deploy from GitHub repo**, and pick `review-user-feedback`.
+
+The first deploy fails with "FeedbackLoop did not start". That's expected: the app refuses to run until it has somewhere safe to keep reviews.
+
+### 2. Add a volume, so reviews are kept
+
+Right-click the project canvas, create a **volume**, connect it to the service, and set the mount path to exactly:
+
+```
+/data
+```
+
+### 3. Set two variables
+
+In the service's **Variables** tab:
+
+| Name | Value |
+|---|---|
+| `ADMIN_PASSWORD` | A long, new password. Don't share it or put it in GitHub |
+| `CLIENT_IP_HEADER` | `X-Real-IP` |
+
+Without the second one, all your visitors could end up sharing one review limit. [Railway fills in this header](https://docs.railway.com/networking/public-networking/specs-and-limits) with each visitor's address.
+
+Deploy the changes. The logs should say `Listening at`.
+
+### 4. Get your link
+
+In the service's **Settings**, under **Networking**, choose **Generate Domain**.
+
+### 5. Add your products
+
+The site starts empty. Install [Railway's command-line tool](https://docs.railway.com/cli) and connect to the running app:
 
 ```bash
-git clone https://github.com/majidraza1228/review-user-feedback.git
-cd review-user-feedback
-mkvirtualenv --python=/usr/bin/python3.13 feedbackloop
-pip install -r requirements.txt
-flask add-product "Product name" "Category" "One or two sentences about it"
+npm i -g @railway/cli
+railway login
+railway link        # choose the project and service
+railway ssh         # the first time, it asks to register an SSH key
 ```
 
-Run the last line once for each product you want reviewed. Use your own products. **Don't run `seed.py` here:** its reviews are made up. The hosted site would hide them, but they don't belong in your live database.
+You're now inside the running app. Add each product people should review, then leave:
 
-## 2. Create the web app
-
-On the **Web** tab, choose **Add a new web app**, then **Manual configuration**, then the same Python version. Set **Virtualenv** to `feedbackloop`.
-
-Open the **WSGI configuration file** linked on that tab and replace everything in it with this. Use your own username and a long, new password.
-
-```python
-import os
-import sys
-
-os.environ["ADMIN_PASSWORD"] = "choose-a-long-password"
-os.environ["CLIENT_IP_HEADER"] = "X-Real-IP"
-
-sys.path.insert(0, "/home/YOUR_USERNAME/review-user-feedback")
-
-from wsgi_app import application
+```bash
+feedbackloop add-product "Product name" "Category" "One or two sentences about it"
+exit
 ```
 
-This file stays on PythonAnywhere, so the password never goes into GitHub.
+If `railway ssh` can't connect, open the site in your browser first to wake it.
 
-`CLIENT_IP_HEADER` matters. [Every visitor arrives through PythonAnywhere's load balancer](https://help.pythonanywhere.com/pages/WebAppClientIPAddresses/), so without it all your users would share one review limit.
-
-Turn on **Force HTTPS** on the Web tab so the admin password is encrypted, then click **Reload**.
-
-## 3. Check it before you share it
+### 6. Check it before you share it
 
 - [ ] The home page shows your products and no sample ones
 - [ ] `/admin` asks for a password. The username can be anything
 - [ ] A review you send appears on the product page and in `/admin`
+- [ ] After you choose **Redeploy**, that review is still there
 - [ ] The site works on your phone
 
-Delete your test review afterwards with `flask delete-review NUMBER`. The admin page shows the number.
-
-Then finish [`product-os/launches/checklist.md`](../product-os/launches/checklist.md).
+Delete your test review with `feedbackloop delete-review NUMBER` inside `railway ssh`. The admin page shows the number. Then finish the [launch checklist](../product-os/launches/checklist.md).
 
 ---
 
-## Looking after it
+## Make sure you're never charged
 
-Run these in a Bash console, after `workon feedbackloop` and `cd ~/review-user-feedback`.
+- **Don't add a card, and don't upgrade to Hobby.** Hobby costs $5 a month.
+- Both the trial and the free plan [work without a card](https://docs.railway.com/pricing/free-plan). When their credit runs out, the app stops.
+- The free plan includes $5 of use a month. This app used about 60 MB of memory in testing, which is well under that at [Railway's prices](https://docs.railway.com/pricing/plans).
+- Railway's **Usage** page shows how much you've used.
+
+## When the 30-day trial ends
+
+New accounts start on a trial with a one-time $5 credit. It [ends after 30 days, or sooner if the credit runs out](https://docs.railway.com/pricing/free-trial), and **the site stops**.
+
+1. **Before day 30, [download a backup](#back-up-your-reviews).** Put a reminder in your calendar.
+2. When the trial ends, open Railway's **Plans** page and choose **Free**, not Hobby.
+3. Redeploy the app, then check that your reviews are there.
+
+**Don't leave it too long.** Railway deletes a trial account's volume, including your reviews, 30 days after the trial's credit expires.
+
+After that, on the free plan:
+
+- The site sleeps after 5 to 10 quiet minutes. The next visitor waits a little while it wakes.
+- If you use more than $5 in a month, it stops until the next month. Your reviews are kept.
+- You get one project with one volume of 0.5 GB, which is plenty for text reviews.
+
+---
+
+## Back up your reviews
+
+Do this every week, and before you update the app. Inside `railway ssh`:
+
+```bash
+feedbackloop backup /data/backup-2026-12-31.db
+exit
+```
+
+Then, on your own computer:
+
+```bash
+railway volume files download /backup-2026-12-31.db
+```
+
+**To restore it:** upload it over the live database, then choose **Redeploy**. Reviews sent after the backup are lost.
+
+```bash
+railway volume files upload backup-2026-12-31.db /database.db --overwrite
+```
+
+**To undo an update:** open the service's **Deployments**, find the last version that worked, and redeploy it. If it's no longer available, revert the change on GitHub instead.
+
+## Other admin commands
+
+Run these inside `railway ssh`:
 
 | To | Run |
 |---|---|
-| Add a product | `flask add-product "Name" "Category" "Description"` |
-| Remove a product that has no reviews | `flask remove-product NUMBER` |
-| Delete a review (spam, or its author asked) | `flask delete-review NUMBER` |
-| Back up the data | `flask backup ~/backup-2026-12-31.db` |
-| Get the latest code | `flask backup ~/before-update.db`, then `git pull`, then **Reload** on the Web tab |
-
-**To undo an update:** run `git log --oneline` to find the previous version, `git checkout` that version, then **Reload**.
-
-**To restore a backup:** copy the backup over `database.db`, then **Reload**. Reviews sent after the backup are lost.
-
-Download a backup to your own computer each week from the **Files** tab. Errors are in the **error log** linked on the Web tab.
+| Delete a review (spam, or its author asked) | `feedbackloop delete-review NUMBER` |
+| Remove a product that has no reviews | `feedbackloop remove-product NUMBER` |
 
 ---
 
-## Other options
+## B. Your own computer
 
-| Option | Rough cost | Choose it when |
+This gives you a temporary public link using a [Cloudflare quick tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). It needs no account, and works only while both commands below are running.
+
+Install [`cloudflared`](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), then on macOS or Linux:
+
+```bash
+cd review-user-feedback
+pip install -r requirements.txt
+export DATABASE_PATH="$PWD/live.db"      # keeps real reviews apart from your sample data
+export CLIENT_IP_HEADER="CF-Connecting-IP"
+export ADMIN_PASSWORD="choose-a-long-password"
+
+flask add-product "Product name" "Category" "One or two sentences about it"
+gunicorn --bind 127.0.0.1:8000 wsgi_app:application
+```
+
+In a second terminal:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8000
+```
+
+Share the link it prints. Press Ctrl+C in both terminals to take it offline.
+
+**Never share `python app.py` this way.** It runs in debug mode, which can let a visitor run code on your computer and leaves the admin page open.
+
+---
+
+## If you decide to pay later
+
+You don't need this for a first test.
+
+| Option | Cost | What you'd gain |
 |---|---|---|
-| PythonAnywhere free | $0 | You're testing with a small group |
-| PythonAnywhere Developer | [$10 a month](https://blog.pythonanywhere.com/222/) | You want to keep it running without changing anything |
-| Fly.io with a small disk | [About $3 to $4 a month](https://bex.co/blog/2026/10/14/railway-vs-render-vs-flyio-solo-developer-hidden-costs) | You're comfortable with command-line tools |
+| [Railway Hobby](https://docs.railway.com/pricing/plans) | $5 a month, including $5 of use | More room, your own web address, and a choice of whether it sleeps |
+| [Render](https://render.com/pricing) | About $7.25 a month with a 1 GB disk | A site that doesn't sleep |
 
-On any other host, serve `wsgi_app:application`, set `ADMIN_PASSWORD`, set `CLIENT_IP_HEADER` to that host's header for the visitor's address, and set `DATABASE_PATH` to a file on a disk that survives restarts.
+Avoid [Render's free plan](https://render.com/docs/free) for this app: it can't keep files, so every restart would erase your reviews.
+
+On any other host, use the `Dockerfile`, attach a disk that is kept at `/data`, and set the two variables from step 3. Check that host's docs for the header that holds the visitor's address.

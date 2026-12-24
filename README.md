@@ -137,7 +137,7 @@ To run the tests: `pip install -r requirements-dev.txt`, then `python -m pytest`
 
 ## Putting it online
 
-Follow [`docs/HOSTING.md`](docs/HOSTING.md). On a host, `/admin` stays off until you set `ADMIN_PASSWORD`.
+Follow [`docs/HOSTING.md`](docs/HOSTING.md) to do it for free, without a card. On a host, `/admin` stays off until you set `ADMIN_PASSWORD`.
 
 ---
 
