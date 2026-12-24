@@ -44,6 +44,8 @@ A star rating widget (1–5) plus a comment textarea on each product detail page
 | Empty comment | Return HTTP 400 `{error: "comment is required"}` |
 | Missing `product_id` | Return HTTP 400 `{error: "product_id is required"}` |
 | `product_id` not in DB | Return HTTP 404 `{error: "product not found"}` |
+| More than 5 reviews from one visitor in 10 minutes | Return HTTP 429 with a message asking them to try later (DEC-004) |
+| Comment over 2,000 or name over 80 characters | Return HTTP 400 with the limit |
 | SQL injection in comment | Parameterized queries via `sqlite3` — not vulnerable |
 
 ## API Contract
@@ -78,6 +80,6 @@ Error response (HTTP 400):
 ## Out of Scope (v1)
 
 - Email notifications on submission
-- Spam protection / rate limiting
+- Spam filtering beyond the visitor limit
 - Reviewer accounts or session tracking
 - Editing or deleting submissions

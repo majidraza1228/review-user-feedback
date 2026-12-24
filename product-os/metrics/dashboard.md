@@ -2,7 +2,7 @@
 
 **Week:** 2026-04-14 (Week 1 — Seed Data Baseline)
 **Data Source:** SQLite `feedback` table (seed data, 20 entries)
-**Note:** All data below is from `seed.py` seed data. Real user data collection begins post-launch.
+**Note:** All data below is sample data from `seed.py`, not real users. Replace it after launch with the real totals shown on `/admin`.
 
 ---
 

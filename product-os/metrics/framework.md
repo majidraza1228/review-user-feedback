@@ -52,13 +52,13 @@ All metrics are approximated from the SQLite `feedback` table. No analytics infr
 
 ```sql
 -- Submissions per day
-SELECT DATE(created_at), COUNT(*) FROM feedback GROUP BY DATE(created_at);
+SELECT DATE(created_at), COUNT(*) FROM feedback WHERE is_sample = 0 GROUP BY DATE(created_at);
 
 -- Rating distribution
-SELECT rating, COUNT(*) FROM feedback GROUP BY rating;
+SELECT rating, COUNT(*) FROM feedback WHERE is_sample = 0 GROUP BY rating;
 
 -- Coverage: products with at least 1 review
-SELECT COUNT(DISTINCT product_id) FROM feedback;
+SELECT COUNT(DISTINCT product_id) FROM feedback WHERE is_sample = 0;
 ```
 
 ## Anti-Metrics (things we explicitly do not optimize for)

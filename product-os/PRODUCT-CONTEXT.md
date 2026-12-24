@@ -19,7 +19,7 @@ Solo PMs and indie developers have no lightweight way to collect structured feed
 
 ## Solution
 
-A dead-simple web app: list your products, collect 1–5 star ratings + comments, view all feedback in an admin table. No auth, no config — clone and run.
+A dead-simple web app: list your products, collect 1–5 star ratings + comments, view all feedback in an admin table. No setup locally: clone and run. On a host, one password protects the admin page.
 
 ## Users
 
@@ -52,7 +52,7 @@ A dead-simple web app: list your products, collect 1–5 star ratings + comments
 
 - Zero infrastructure — runs on `python app.py`
 - No JavaScript frameworks — keep the code legible
-- No auth in v1 — documented trade-off, not an oversight (see `decisions/log.md`)
+- No reviewer accounts. The admin page needs a password on a host, not locally (see DEC-004 in `decisions/log.md`)
 - Must be cloneable and runnable in < 5 minutes
 
 ## Current State

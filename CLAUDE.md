@@ -46,9 +46,12 @@ Local clone of hub: `~/ai-products-os/`
 
 **Run locally:**
 ```bash
-pip install flask
+pip install -r requirements.txt
+python seed.py       # optional: 6 sample products + 20 sample reviews
 python app.py        # starts on http://localhost:5000
-python seed.py       # seeds 6 products + 20 feedback entries
+
+pip install -r requirements-dev.txt
+python -m pytest     # run before every commit
 ```
 
 ## Agent Instructions
@@ -63,9 +66,13 @@ python seed.py       # seeds 6 products + 20 feedback entries
 ## Key Files
 
 ```
-app.py          ← All Flask routes + DB logic
-schema.sql      ← SQLite schema (auto-initialized on app.py start)
-seed.py         ← 6 products + 20 feedback entries
+app.py          ← All Flask routes, DB logic and flask commands
+wsgi_app.py     ← Entry point for a web host
+schema.sql      ← SQLite schema (created automatically)
+sample_data.py  ← Made-up products and reviews, marked is_sample
+seed.py         ← Loads the sample data locally
+tests/          ← Main steps, admin access, limits, sample data
+docs/HOSTING.md ← How to put it online
 templates/      ← Jinja2 HTML templates
 static/         ← CSS (GitHub dark theme) + JS (star rating widget)
 product-os/     ← PM layer — fully filled in, zero [FILL IN] blanks
@@ -80,4 +87,6 @@ product-os/     ← PM layer — fully filled in, zero [FILL IN] blanks
 | `product-os/prd/admin-dashboard.md` | `app.py` `GET /admin` + `templates/admin.html` |
 | `product-os/PRODUCT-CONTEXT.md` (constraints) | `schema.sql` (2 tables, SQLite) |
 | `product-os/decisions/log.md` DEC-002 | SQLite in `app.py` (not PostgreSQL) |
+| `product-os/decisions/log.md` DEC-004 | Admin password and visitor limits in `app.py` |
+| `product-os/decisions/log.md` DEC-005 | `is_sample` in `schema.sql`, `sample_data.py` |
 | `product-os/decisions/log.md` DEC-003 | `static/style.css` (vanilla, not Tailwind) |

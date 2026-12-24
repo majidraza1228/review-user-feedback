@@ -20,9 +20,12 @@
 - [x] Schema finalized (`schema.sql`)
 - [x] All 4 routes return correct data
 - [x] Form validation works (AC1–AC5 from `prd/feedback-submission.md`)
-- [ ] Smoke test on clean machine (no prior `pip install`)
-- [ ] `python seed.py` tested on empty database
-- [ ] Manual test: submit feedback → appears in admin
+- [x] `python seed.py` tested on empty database
+- [x] Submit feedback → appears on the product page and in admin (automated test)
+- [x] Repeat reviews and password guesses are limited
+- [ ] Live site set up with [`docs/HOSTING.md`](../../docs/HOSTING.md), including `ADMIN_PASSWORD`
+- [ ] Real products added, no sample data on the live site
+- [ ] Backup downloaded and restored once
 
 ### Documentation
 - [ ] `README.md` written (what it is, how to run)
@@ -32,7 +35,7 @@
 
 ### QA
 - [ ] QA Agent validates all acceptance criteria from 3 PRDs
-- [ ] Edge cases tested: empty comment, rating out of range, missing product_id
+- [x] Edge cases tested: empty comment, rating out of range, missing product_id
 - [ ] Tested in Chrome, Firefox, Safari
 
 ---
@@ -40,9 +43,9 @@
 ## Launch Day
 
 - [ ] Final `grep -r "\[FILL IN\]" product-os/` returns 0 matches
-- [ ] `python app.py` starts cleanly
-- [ ] All 6 products visible on homepage
-- [ ] Share repo link
+- [ ] The live link works on a phone
+- [ ] Your products are visible on the homepage
+- [ ] Share the live link with 5 to 10 target users
 
 ---
 
@@ -58,6 +61,6 @@
 
 | Risk | Mitigation |
 |------|-----------|
-| No auth on `/admin` | Documented in `decisions/log.md` (DEC-001) |
-| SQLite not concurrent | Demo is local-only; not a concern |
-| No rate limiting on form | Acceptable for demo; add in v2 if deployed |
+| Weak admin password | Use a long, new one. Failed sign-ins are limited (DEC-004) |
+| SQLite handles one write at a time | Fine for a small test group. Revisit if reviews arrive constantly |
+| Spam from many addresses | Remove it with `flask delete-review` |
