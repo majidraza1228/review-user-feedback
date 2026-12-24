@@ -154,3 +154,33 @@ DEC-001 left `/admin` open because the app only ran locally. It said auth must c
 
 - A hosted site starts empty, so real products are added with `flask add-product`
 - Older databases are upgraded automatically, and only rows that exactly match the sample data are marked
+
+---
+
+## DEC-006: Host for Free, Starting With Railway
+
+**Date:** 2026-12-24
+**Status:** Budget decided by Syed. Railway is proposed, and accepted when Syed merges the pull request
+**Decision Maker:** PM (Syed)
+
+### Context
+
+Syed doesn't want to spend money on hosting for now, or to use PythonAnywhere. SQLite needs a disk that is kept between restarts.
+
+### Options Considered
+
+| Option | Pros | Cons |
+|--------|------|------|
+| Railway free plan | No card, keeps a 0.5 GB volume, deploys from GitHub | 30-day trial first, then sleeps when idle |
+| Fly.io free plan | Keeps a volume | Needs a card |
+| Render free plan | Simple | Can't keep files, so reviews would be lost |
+| Own computer with a tunnel | No account | Works only while the computer is on |
+
+### Decision
+
+**Railway's free plan, with no card.** Use your own computer for a quick demo.
+
+### Trade-offs Accepted
+
+- Someone must switch the account to the free plan when the trial ends, or the site stays offline and its data is later deleted
+- The app won't start without a volume, so reviews can't be lost by a missed step

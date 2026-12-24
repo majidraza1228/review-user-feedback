@@ -26,6 +26,7 @@
 - [ ] Live site set up with [`docs/HOSTING.md`](../../docs/HOSTING.md), including `ADMIN_PASSWORD`
 - [ ] Real products added, no sample data on the live site
 - [ ] Backup downloaded and restored once
+- [ ] No card on the hosting account, and a reminder set before the trial ends
 
 ### Documentation
 - [ ] `README.md` written (what it is, how to run)

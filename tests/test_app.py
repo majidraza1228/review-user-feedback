@@ -1,4 +1,7 @@
+import os
 import sqlite3
+import subprocess
+import sys
 
 import pytest
 
@@ -244,3 +247,25 @@ def test_commands(tmp_path, client):
     assert run(args=['delete-review', '1']).exit_code != 0
     assert run(args=['remove-product', '1']).exit_code == 0
     assert query('SELECT COUNT(*) FROM products') == [(0,)]
+
+
+# Hosting
+
+def test_host_refuses_to_start_without_a_kept_disk(tmp_path):
+    result = start_host(tmp_path / 'missing' / 'database.db')
+    assert result.returncode != 0
+    assert 'Attach a volume' in result.stderr
+
+
+def test_host_starts_and_creates_the_database(tmp_path):
+    result = start_host(tmp_path / 'database.db')
+    assert result.returncode == 0, result.stderr
+    assert (tmp_path / 'database.db').exists()
+
+
+def start_host(database):
+    return subprocess.run(
+        [sys.executable, '-c', 'import wsgi_app'],
+        cwd=feedbackloop.BASE_DIR, env={**os.environ, 'DATABASE_PATH': str(database)},
+        capture_output=True, text=True
+    )

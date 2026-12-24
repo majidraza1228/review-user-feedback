@@ -68,11 +68,13 @@ python -m pytest     # run before every commit
 ```
 app.py          ← All Flask routes, DB logic and flask commands
 wsgi_app.py     ← Entry point for a web host
+Dockerfile      ← Runs it on a host. Needs a kept disk at /data
+scripts/        ← feedbackloop: admin commands inside the container
 schema.sql      ← SQLite schema (created automatically)
 sample_data.py  ← Made-up products and reviews, marked is_sample
 seed.py         ← Loads the sample data locally
 tests/          ← Main steps, admin access, limits, sample data
-docs/HOSTING.md ← How to put it online
+docs/HOSTING.md ← How to put it online for free
 templates/      ← Jinja2 HTML templates
 static/         ← CSS (GitHub dark theme) + JS (star rating widget)
 product-os/     ← PM layer — fully filled in, zero [FILL IN] blanks

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the admin commands inside the hosted container, for example:
+#   feedbackloop add-product "Name" "Category" "Description"
+export DATABASE_PATH="${DATABASE_PATH:-/data/database.db}"
+cd /app && exec flask "$@"
