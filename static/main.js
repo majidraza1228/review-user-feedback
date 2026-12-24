@@ -59,6 +59,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const submitBtn = form.querySelector('button[type="submit"]');
         submitBtn.disabled = true;
         submitBtn.textContent = 'Submitting…';
+        document.getElementById('form-success').textContent = '';
+        document.getElementById('form-error').textContent = '';
 
         fetch('/api/feedback', {
             method: 'POST',

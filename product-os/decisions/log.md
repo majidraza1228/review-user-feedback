@@ -7,7 +7,7 @@
 ## DEC-001: No Authentication in v1
 
 **Date:** 2026-04-07
-**Status:** Accepted
+**Status:** Accepted for local use. DEC-004 replaces it for a hosted site
 **Decision Maker:** PM (Syed) + PM Agent
 
 ### Context
@@ -103,3 +103,54 @@ The repo is meant to be read by developers exploring AI Product OS. A Tailwind c
 - CSS is more verbose than Tailwind equivalent
 - No component reuse across templates (Jinja2 includes used instead)
 - Acceptable: demo code should prioritize legibility over elegance
+
+---
+
+## DEC-004: One Admin Password and Visitor Limits for a Hosted Site
+
+**Date:** 2026-12-24
+**Status:** Proposed. Accepted when Syed merges the pull request
+**Decision Maker:** PM (Syed)
+
+### Context
+
+DEC-001 left `/admin` open because the app only ran locally. It said auth must come first if that changed. The next step is a hosted test with 5 to 10 real users.
+
+### Options Considered
+
+| Option | Pros | Cons |
+|--------|------|------|
+| One password (HTTP Basic) | No new dependency, one setting | No sign-out button, no separate accounts |
+| Accounts with a sign-in page | Better for teams | More code and data to protect, for one admin |
+| Keep `/admin` local only | Nothing to attack | You couldn't read feedback online |
+
+### Decision
+
+**One password, set as `ADMIN_PASSWORD`.** On a host, the page stays off until it is set. Locally (`python app.py`) it still opens without one. Each visitor address can send 5 reviews and make 10 failed sign-ins every 10 minutes.
+
+### Trade-offs Accepted
+
+- People on one shared network share a limit
+- A determined spammer can change address. Spam is removed with `flask delete-review`
+- Visitor addresses are stored for the limit. Ones older than 10 minutes are deleted the next time someone sends a review or signs in
+
+---
+
+## DEC-005: Sample Data Never Appears on a Hosted Site
+
+**Date:** 2026-12-24
+**Status:** Proposed. Accepted when Syed merges the pull request
+**Decision Maker:** PM (Syed)
+
+### Context
+
+`seed.py` adds made-up reviews of real products such as Notion AI and Linear. On a public site they would look genuine, and they would distort the metrics.
+
+### Decision
+
+**Mark sample rows with `is_sample`.** Locally they show with a "Sample" label. On a host they are hidden. The totals on `/admin` count real reviews only, everywhere.
+
+### Trade-offs Accepted
+
+- A hosted site starts empty, so real products are added with `flask add-product`
+- Older databases are upgraded automatically, and only rows that exactly match the sample data are marked

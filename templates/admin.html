@@ -7,7 +7,10 @@
     <h1 class="page-title">Admin Dashboard</h1>
     <p class="page-subtitle">All feedback across all products. Newest first.</p>
     <div class="admin-note">
-        No auth required — this is a local demo. See <code>product-os/decisions/log.md</code> (DEC-001).
+        <strong>Real reviews: {{ totals.reviews }}</strong>
+        · Last 7 days: {{ totals.last_week }}
+        · Average rating: {{ totals.avg_rating or "none yet" }}
+        · Sample data is never counted here.
     </div>
 </div>
 
@@ -16,6 +19,7 @@
     <table class="table">
         <thead>
             <tr>
+                <th>No.</th>
                 <th>Product</th>
                 <th>Reviewer</th>
                 <th>Rating</th>
@@ -26,8 +30,9 @@
         <tbody>
             {% for row in feedback %}
             <tr>
-                <td><a href="/product/{{ row.id }}" class="table-link">{{ row.product_name }}</a></td>
-                <td>{{ row.reviewer_name }}</td>
+                <td class="date-cell">{{ row.id }}</td>
+                <td><a href="/product/{{ row.product_id }}" class="table-link">{{ row.product_name }}</a></td>
+                <td>{{ row.reviewer_name }}{% if row.is_sample %} <span class="sample-tag">Sample</span>{% endif %}</td>
                 <td class="rating-cell">
                     {% for i in range(1, 6) %}
                         <span class="star {% if i <= row.rating %}star-filled{% endif %}">★</span>
@@ -42,7 +47,7 @@
 </div>
 {% else %}
 <div class="empty-state-box">
-    <p class="empty-state">No feedback yet. Seed the database with <code>python seed.py</code>.</p>
+    <p class="empty-state">No feedback yet.{% if config.DEBUG %} Seed the database with <code>python seed.py</code>.{% endif %}</p>
 </div>
 {% endif %}
 {% endblock %}

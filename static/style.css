@@ -297,3 +297,19 @@ body {
     text-align: center;
 }
 .empty-state-box code { font-family: monospace; color: var(--accent); }
+
+/* Sample data label and form note */
+.sample-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border: 1px solid var(--star-filled);
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--star-filled);
+}
+.form-note {
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--muted);
+}

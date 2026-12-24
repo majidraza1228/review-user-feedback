@@ -126,12 +126,18 @@ The `TEMPLATE.md` files are copied from the hub unchanged — they show what the
 git clone https://github.com/majidraza1228/review-user-feedback
 cd review-user-feedback
 
-pip install flask
+pip install -r requirements.txt
+python seed.py       # optional: adds 6 sample products + 20 sample reviews
 python app.py        # http://localhost:5000
-
-# Second terminal:
-python seed.py       # seeds 6 products + 20 reviews
 ```
+
+Sample products and reviews are made up. They carry a "Sample" label on your computer and never appear on a hosted site.
+
+To run the tests: `pip install -r requirements-dev.txt`, then `python -m pytest`.
+
+## Putting it online
+
+Follow [`docs/HOSTING.md`](docs/HOSTING.md). On a host, `/admin` stays off until you set `ADMIN_PASSWORD`.
 
 ---
 
@@ -141,8 +147,8 @@ python seed.py       # seeds 6 products + 20 reviews
 |-------|------|---------------|
 | `GET /` | Product listing | 6 product cards, avg rating, review count |
 | `GET /product/<id>` | Product detail | Description, star form, submitted reviews |
-| `GET /admin` | Admin dashboard | All feedback across all products, newest first |
-| `POST /api/feedback` | JSON API | Accepts rating + comment, validates, stores |
+| `GET /admin` | Admin dashboard | All feedback across all products, newest first. Needs `ADMIN_PASSWORD` on a host |
+| `POST /api/feedback` | JSON API | Accepts rating + comment, validates, stores. 5 reviews per visitor every 10 minutes |
 
 ---
 
@@ -207,6 +213,9 @@ curl -X POST http://localhost:5000/api/feedback \
 {"error": "rating must be between 1 and 5"}
 {"error": "comment is required"}
 {"error": "product not found"}
+
+# Too many reviews from one visitor (HTTP 429)
+{"error": "You have sent several reviews already. Please try again in a few minutes."}
 ```
 
 ---

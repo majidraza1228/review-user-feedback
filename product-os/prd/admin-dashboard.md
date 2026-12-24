@@ -20,15 +20,16 @@ A single table at `/admin` showing every feedback entry: product name, reviewer 
 
 | # | Criteria |
 |---|----------|
-| AC1 | All rows in `feedback` table are shown, joined with product name |
+| AC1 | All rows in `feedback` table are shown, joined with product name. Sample rows show locally only (DEC-005) |
 | AC2 | Columns: Product, Reviewer, Rating (★ symbols), Comment, Submitted |
 | AC3 | Sorted by `created_at DESC` (newest first) |
-| AC4 | No authentication required (documented trade-off in `decisions/log.md`) |
-| AC5 | Empty state: if no feedback exists, show "No feedback yet. Seed the database with `python seed.py`." |
+| AC4 | On a host, needs `ADMIN_PASSWORD` and is off until it is set. Locally, opens without one (DEC-004) |
+| AC5 | Empty state: if no feedback exists, show "No feedback yet." Locally, also suggest `python seed.py` |
+| AC6 | Totals at the top count real reviews only |
 
 ## Out of Scope (v1)
 
-- Auth / access control
+- Accounts for more than one admin
 - Filtering by product or rating
 - Exporting to CSV
 - Deleting entries

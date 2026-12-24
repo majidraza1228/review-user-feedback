@@ -13,6 +13,7 @@
     <div class="card">
         <div class="card-header">
             <span class="card-category">{{ product.category }}</span>
+            {% if product.is_sample %}<span class="sample-tag">Sample</span>{% endif %}
         </div>
         <h2 class="card-title">{{ product.name }}</h2>
         <p class="card-description">{{ product.description[:120] }}{% if product.description|length > 120 %}…{% endif %}</p>
@@ -33,6 +34,8 @@
             <a href="/product/{{ product.id }}" class="btn btn-primary">Leave a Review</a>
         </div>
     </div>
+    {% else %}
+    <p class="empty-state">No products to review yet.</p>
     {% endfor %}
 </div>
 {% endblock %}
